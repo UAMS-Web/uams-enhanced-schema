@@ -84,7 +84,8 @@ function uams_enhanced_schema_output(): void
  *
  * In replace mode each singular type gets its own block. In any other mode the
  * page keeps its original inline schema, so the per-type blocks are skipped and
- * condition and treatment pages get only their FAQPage block. The mode is a
+ * condition and treatment pages get their FAQPage block in place of theirs. The
+ * breadcrumb and organization blocks are written in every mode. The mode is a
  * parameter for the reason given on uams_enhanced_schema_register_stripping().
  *
  * @param  string  $mode  The value of UAMS_SCHEMA_MODE: 'replace' or 'safe'.

@@ -1,4 +1,4 @@
-UAMS Enhanced Schema writes schema.org JSON-LD for the provider, location, condition and treatment pages of a WordPress site that runs the Find-a-Doc plugin, and an organization block for the home page. In its default mode it also removes the older inline schema those templates print, so a page carries the corrected schema without the old block beside it.
+UAMS Enhanced Schema writes schema.org JSON-LD for the provider, location, condition and treatment pages of a WordPress site that runs the Find-a-Doc plugin, and an organization block for the home page. In its default mode it also removes the older inline schema those templates print, so a page carries the corrected schema without the old block beside it. In safe mode it keeps the old block and writes only the breadcrumb, FAQ and organization blocks.
 
 This wiki holds the documentation: a walkthrough, task guides, the reference and troubleshooting. The [README](https://github.com/UAMS-Web/uams-enhanced-schema#readme) keeps the overview, the requirements, installation and the development notes.
 
@@ -9,7 +9,7 @@ This wiki holds the documentation: a walkthrough, task guides, the reference and
 
 ## Guides
 
-- [Choosing replace or safe mode](Choosing-replace-or-safe-mode.md): decide whether the plugin removes the original inline schema.
+- [Choosing replace or safe mode](Choosing-replace-or-safe-mode.md): decide whether the plugin removes the original inline schema and writes its own per-type blocks.
 - [Adding FAQ schema to a page](Adding-FAQ-schema-to-a-page.md): give a condition or treatment page an FAQPage block.
 
 ## Troubleshooting

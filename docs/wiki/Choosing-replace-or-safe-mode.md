@@ -1,6 +1,6 @@
 Written against v1.0.2.
 
-The plugin runs in one of two modes, set by the `UAMS_SCHEMA_MODE` constant. The mode decides two things: whether the original inline schema on provider and location pages is removed, and whether the plugin writes its own per-type blocks. In both modes a page carries one block of each type, never two.
+The plugin runs in one of two modes, set by the `UAMS_SCHEMA_MODE` constant. The mode decides two things: whether the original inline schema on provider and location pages is removed, and whether the plugin writes its own per-type blocks.
 
 | | Replace mode (default) | Safe mode |
 | --- | --- | --- |
@@ -18,7 +18,7 @@ Replace mode is the default, so a site that does not define the constant is alre
 
 ## Use safe mode
 
-Use safe mode when another plugin or the theme already depends on the original inline block. To compare the original block with the plugin's, compare a page in each mode; no single page carries both.
+Use safe mode when another plugin or the theme already depends on the original inline block. To compare the original block with the plugin's, view the same page in each mode.
 
 1. Add this line to `wp-config.php`, above the line that loads `wp-settings.php`:
 

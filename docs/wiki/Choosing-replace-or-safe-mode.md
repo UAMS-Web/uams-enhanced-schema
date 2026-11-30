@@ -1,14 +1,13 @@
 Written against v1.0.2.
 
-The plugin runs in one of two modes, set by the `UAMS_SCHEMA_MODE` constant. The mode decides only one thing: whether the original inline schema on provider and location pages is removed.
+The plugin runs in one of two modes, set by the `UAMS_SCHEMA_MODE` constant. The mode decides two things: whether the original inline schema on provider and location pages is removed, and whether the plugin writes its own per-type blocks. In both modes a page carries one block of each type, never two.
 
 | | Replace mode (default) | Safe mode |
 | --- | --- | --- |
 | Original inline schema on provider and location pages | removed | kept |
-| The plugin's own blocks | written | written |
-| Result on a provider or location page | the plugin's blocks only | the original block and the plugin's blocks |
-
-**Note:** the comment at the top of the plugin file describes safe mode as adding only the BreadcrumbList, FAQPage and Organization blocks. The code does not do that: in safe mode every block on [Schema by page type](Schema-by-page-type.md) is still written, and only the removal is skipped. This page describes what the code does.
+| `Physician`, `MedicalClinic`, `MedicalCondition`, `MedicalProcedure` | written | not written |
+| `FAQPage`, `BreadcrumbList`, front-page `MedicalOrganization` | written | written |
+| Result on a provider or location page | the plugin's blocks only | the original block and the plugin's `BreadcrumbList` |
 
 ## Use replace mode
 
@@ -19,7 +18,7 @@ Replace mode is the default, so a site that does not define the constant is alre
 
 ## Use safe mode
 
-Use safe mode when another plugin or the theme already depends on the original inline block, or while comparing the two blocks side by side.
+Use safe mode when another plugin or the theme already depends on the original inline block. To compare the original block with the plugin's, compare a page in each mode; no single page carries both.
 
 1. Add this line to `wp-config.php`, above the line that loads `wp-settings.php`:
 
@@ -27,11 +26,11 @@ Use safe mode when another plugin or the theme already depends on the original i
    define('UAMS_SCHEMA_MODE', 'safe');
    ```
 
-2. Open a provider page's source. The original block, with `"@context": "http://www.schema.org"`, is back, and the plugin's `Physician` block still follows it in the footer.
+2. Open a provider page's source. The original block, with `"@context": "http://www.schema.org"`, is back, and the plugin writes no `Physician` block of its own; only its `BreadcrumbList` follows in the footer.
 
-Any other string behaves as safe mode does: nothing is removed. The value must be a string; a `true`, `false` or number stops the plugin with a type error when it loads.
+Any other string behaves as safe mode does: nothing is removed and the per-type blocks are not written. The value must be a string; a `true`, `false` or number stops the plugin with a type error when it loads.
 
 ## Reference
 
 - [Configuration](Configuration.md#uams_schema_mode): the constant and what reads it.
-- [Schema by page type](Schema-by-page-type.md): the blocks written in both modes.
+- [Schema by page type](Schema-by-page-type.md): the blocks written in replace mode.

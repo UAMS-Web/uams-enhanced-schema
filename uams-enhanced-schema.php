@@ -18,7 +18,9 @@ declare(strict_types=1);
  *
  * MODES:
  *   MODE_REPLACE (default) — removes the inline schema from templates and outputs corrected version in wp_footer.
- *   MODE_SAFE    — only adds schemas that don't already exist (BreadcrumbList, FAQPage, Organization).
+ *   MODE_SAFE: leaves the inline schema in place and adds only the blocks it does not
+ *              carry (BreadcrumbList, FAQPage, Organization). Any mode other than
+ *              'replace' behaves as safe mode.
  *
  *   To switch modes, change the constant below or define it in wp-config.php:
  *     define('UAMS_SCHEMA_MODE', 'safe');
@@ -69,19 +71,41 @@ uams_enhanced_schema_register_stripping(UAMS_SCHEMA_MODE);
 // ─── Output enhanced schema in wp_footer ───
 add_action('wp_footer', 'uams_enhanced_schema_output', 99);
 
+/**
+ * Writes the schema for the current page in the configured mode.
+ */
 function uams_enhanced_schema_output(): void
 {
-    if (is_singular('provider')) {
-        uams_physician_schema();
-    } elseif (is_singular('location')) {
-        uams_location_schema();
-    } elseif (is_singular('condition')) {
-        uams_condition_schema();
-    } elseif (is_singular('treatment')) {
-        uams_treatment_schema();
+    uams_enhanced_schema_write(UAMS_SCHEMA_MODE);
+}
+
+/**
+ * Writes the schema for the current page.
+ *
+ * In replace mode each singular type gets its own block. In any other mode the
+ * page keeps its original inline schema, so the per-type blocks are skipped and
+ * condition and treatment pages get only their FAQPage block. The mode is a
+ * parameter for the reason given on uams_enhanced_schema_register_stripping().
+ *
+ * @param  string  $mode  The value of UAMS_SCHEMA_MODE: 'replace' or 'safe'.
+ */
+function uams_enhanced_schema_write(string $mode): void
+{
+    if ($mode === 'replace') {
+        if (is_singular('provider')) {
+            uams_physician_schema();
+        } elseif (is_singular('location')) {
+            uams_location_schema();
+        } elseif (is_singular('condition')) {
+            uams_condition_schema();
+        } elseif (is_singular('treatment')) {
+            uams_treatment_schema();
+        }
+    } elseif (is_singular(['condition', 'treatment'])) {
+        uams_maybe_faq_schema();
     }
 
-    // These always output (both modes) — they don't conflict with existing schema
+    // Written in both modes
     if (is_singular(['provider', 'location', 'condition', 'treatment', 'expertise'])) {
         uams_breadcrumb_schema();
     }
@@ -985,15 +1009,14 @@ function uams_treatment_schema(): void
 // ═══════════════════════════════════════════════════════════════
 //  FAQ SCHEMA (FAQPage)
 //  Outputs FAQPage JSON-LD when FAQ content is detected.
-//  Works with two patterns:
-//    1. ACF repeater field named 'faq' or 'faqs' with 'question'/'answer' sub-fields
-//    2. HTML pattern: <h3> followed by content (common FAQ format)
+//  Reads one pattern: an ACF repeater field named 'faq' or 'faqs' whose rows
+//  carry 'question' and 'answer' (or 'faq_question' and 'faq_answer') sub-fields.
 //  Call uams_output_faq_schema($questions) directly from a template
 //  to output FAQ schema for manually-curated Q&A blocks.
 // ═══════════════════════════════════════════════════════════════
 
 /**
- * Write FAQ schema for the post when it carries an FAQ repeater or FAQ-shaped HTML.
+ * Write FAQ schema for the post when it carries an FAQ repeater.
  *
  * @param  int|null  $post_id  The post to read, or null for the current post.
  */
@@ -1005,7 +1028,7 @@ function uams_maybe_faq_schema($post_id = null): void
 
     $questions = [];
 
-    // Pattern 1: ACF repeater field 'faq' or 'faqs'
+    // ACF repeater field 'faq' or 'faqs'
     $faq_field = null;
     if (have_rows('faq', $post_id)) {
         $faq_field = 'faq';

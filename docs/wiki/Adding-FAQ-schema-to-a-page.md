@@ -1,6 +1,6 @@
 Written against v1.0.2.
 
-A condition or treatment page gets an `FAQPage` block, after its own `MedicalCondition` or `MedicalProcedure` block, when the post has an ACF repeater of questions and answers. No other page type reads the repeater.
+A condition or treatment page gets an `FAQPage` block when the post has an ACF repeater of questions and answers, in either mode. In replace mode it follows the page's own `MedicalCondition` or `MedicalProcedure` block. No other page type reads the repeater.
 
 1. **Give the post a repeater field named `faq`.** The plugin reads `faq` first and, only when that has no rows, `faqs`.
 2. **Give the repeater two sub-fields:** the question as `question` (or `faq_question`) and the answer as `answer` (or `faq_answer`).
@@ -18,8 +18,6 @@ uams_output_faq_schema([
 ```
 
 An empty list writes nothing.
-
-**Note:** the comment above the FAQ functions in the plugin file also mentions detecting questions from `<h3>` headings in the content. The code does not do that; only the repeater and a direct call write the block.
 
 ## Reference
 

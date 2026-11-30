@@ -1,9 +1,10 @@
 <?php
 
 /**
- * uams_enhanced_schema_output() picks the schema writer for the current singular
- * post type, adds the breadcrumb on five types, and adds the organization schema
- * on the front page.
+ * uams_enhanced_schema_write() picks the schema writer for the current singular
+ * post type in replace mode, writes only the FAQPage block on condition and
+ * treatment pages in any other mode, adds the breadcrumb on five types, and adds
+ * the organization schema on the front page.
  */
 
 declare(strict_types=1);
@@ -16,16 +17,18 @@ const UAMS_SCHEMA_WRITERS = [
     'uams_location_schema',
     'uams_condition_schema',
     'uams_treatment_schema',
+    'uams_maybe_faq_schema',
     'uams_breadcrumb_schema',
     'uams_organization_schema',
 ];
 
 /**
- * Run the dispatcher as the given singular post type (empty for none) and front-page flag.
+ * Run the dispatcher in a mode (null: through the wp_footer callback, in the constant's mode)
+ * as the given singular post type (empty for none) and front-page flag.
  *
  * @param  list<string>  $expected  The writers that must run once; every other writer must not run.
  */
-function dispatch_as(string $type, bool $frontPage, array $expected): void
+function dispatch_as(?string $mode, string $type, bool $frontPage, array $expected): void
 {
     when('is_singular')->alias(
         static fn ($types): bool => $type !== '' && in_array($type, (array) $types, true)
@@ -40,11 +43,15 @@ function dispatch_as(string $type, bool $frontPage, array $expected): void
         }
     }
 
-    uams_enhanced_schema_output();
+    if ($mode === null) {
+        uams_enhanced_schema_output();
+    } else {
+        uams_enhanced_schema_write($mode);
+    }
 }
 
-it('writes the matching schema and the breadcrumb for a post type', function (string $type, string $writer): void {
-    dispatch_as($type, false, [$writer, 'uams_breadcrumb_schema']);
+it('writes the matching schema and the breadcrumb for a post type in replace mode', function (string $type, string $writer): void {
+    dispatch_as('replace', $type, false, [$writer, 'uams_breadcrumb_schema']);
 })->with([
     'provider' => ['provider', 'uams_physician_schema'],
     'location' => ['location', 'uams_location_schema'],
@@ -52,14 +59,28 @@ it('writes the matching schema and the breadcrumb for a post type', function (st
     'treatment' => ['treatment', 'uams_treatment_schema'],
 ]);
 
-it('writes only the breadcrumb for an expertise page', function (): void {
-    dispatch_as('expertise', false, ['uams_breadcrumb_schema']);
-});
+it('writes only the breadcrumb on a provider or location page outside replace mode', function (string $mode, string $type): void {
+    dispatch_as($mode, $type, false, ['uams_breadcrumb_schema']);
+})->with(['safe', 'unknown' => ''])->with(['provider', 'location']);
 
-it('writes the organization schema on the front page only', function (): void {
-    dispatch_as('', true, ['uams_organization_schema']);
-});
+it('writes only the FAQ and the breadcrumb on a condition or treatment page outside replace mode', function (string $mode, string $type): void {
+    dispatch_as($mode, $type, false, ['uams_maybe_faq_schema', 'uams_breadcrumb_schema']);
+})->with(['safe', 'unknown' => ''])->with(['condition', 'treatment']);
 
-it('writes nothing on any other page', function (): void {
-    dispatch_as('', false, []);
+it('writes only the breadcrumb for an expertise page', function (string $mode): void {
+    dispatch_as($mode, 'expertise', false, ['uams_breadcrumb_schema']);
+})->with(['replace', 'safe']);
+
+it('writes the organization schema on the front page only', function (string $mode): void {
+    dispatch_as($mode, '', true, ['uams_organization_schema']);
+})->with(['replace', 'safe']);
+
+it('writes nothing on any other page', function (string $mode): void {
+    dispatch_as($mode, '', false, []);
+})->with(['replace', 'safe']);
+
+it('writes in the mode the constant names from the wp_footer callback', function (): void {
+    expect(UAMS_SCHEMA_MODE)->toBe('replace');
+
+    dispatch_as(null, 'provider', false, ['uams_physician_schema', 'uams_breadcrumb_schema']);
 });

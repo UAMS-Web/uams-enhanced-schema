@@ -2,7 +2,7 @@ Written against v1.0.2.
 
 One entry per symptom, as you meet it: what you see, its cause, and the fix.
 
-- [A provider or location page has two schema blocks](#a-provider-or-location-page-has-two-schema-blocks)
+- [A page has no Physician, MedicalClinic, MedicalCondition or MedicalProcedure block](#a-page-has-no-physician-medicalclinic-medicalcondition-or-medicalprocedure-block)
 - [The original block is still there in replace mode](#the-original-block-is-still-there-in-replace-mode)
 - [A provider has no aggregateRating](#a-provider-has-no-aggregaterating)
 - [A condition or treatment page has no FAQPage block](#a-condition-or-treatment-page-has-no-faqpage-block)
@@ -10,11 +10,11 @@ One entry per symptom, as you meet it: what you see, its cause, and the fix.
 - [A location has no opening hours](#a-location-has-no-opening-hours)
 - [Fixed](#fixed)
 
-## A provider or location page has two schema blocks
+## A page has no Physician, MedicalClinic, MedicalCondition or MedicalProcedure block
 
-The page source holds an inline block with `"@context": "http://www.schema.org"` and, near the end, the plugin's `Physician` or `MedicalClinic` block.
+A provider, location, condition or treatment page has the plugin's `BreadcrumbList` but not its per-type block. On a provider or location page the source holds the original inline block with `"@context": "http://www.schema.org"` instead.
 
-**Cause:** the site is in safe mode. Safe mode keeps the original block and still writes the plugin's own.
+**Cause:** the site is in safe mode. Safe mode keeps the original block and writes only the `FAQPage`, `BreadcrumbList` and front-page `MedicalOrganization` blocks.
 
 **Fix:** remove the `UAMS_SCHEMA_MODE` definition from `wp-config.php`, or set it to `'replace'`. See [Choosing replace or safe mode](Choosing-replace-or-safe-mode.md).
 

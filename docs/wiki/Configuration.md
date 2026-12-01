@@ -8,14 +8,14 @@ The plugin has no settings screen and no options. It is configured by one consta
 | --- | --- |
 | Type | string |
 | Default | `'replace'` |
-| Values | `'replace'`: remove the original inline schema on provider and location pages. Any other string: remove nothing. A value that is not a string stops the plugin with a type error. |
+| Values | `'replace'`: remove the original inline schema on provider and location pages and write the plugin's per-type blocks. Any other string: remove nothing, and write only the `FAQPage`, `BreadcrumbList` and front-page `MedicalOrganization` blocks. A value that is not a string stops the plugin with a type error. |
 | Where | `wp-config.php`, before WordPress loads the plugin |
 
 ```php
 define('UAMS_SCHEMA_MODE', 'safe');
 ```
 
-The plugin defines the constant as `'replace'` only when nothing has defined it first. The mode changes the removal and nothing else; [Choosing replace or safe mode](Choosing-replace-or-safe-mode.md) compares the two.
+The plugin defines the constant as `'replace'` only when nothing has defined it first. The mode changes the removal and which blocks are written; [Choosing replace or safe mode](Choosing-replace-or-safe-mode.md) compares the two.
 
 ## Hooks the plugin uses
 

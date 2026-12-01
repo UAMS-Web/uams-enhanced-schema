@@ -1,6 +1,6 @@
 # UAMS Enhanced Schema
 
-A WordPress plugin that writes corrected schema.org JSON-LD for the provider, location, condition and treatment pages of a site running the Find-a-Doc plugin, and an organization block for the home page. In its default mode it also removes the older inline schema those templates print. It is a stopgap until the site moves to Statamic.
+A WordPress plugin that writes corrected schema.org JSON-LD for the provider, location, condition and treatment pages of a site running the Find-a-Doc plugin, and an organization block for the home page. In its default mode it also removes the older inline schema those templates print; in safe mode it keeps that schema and writes only the breadcrumb, FAQ and organization blocks. It is a stopgap until the site moves to Statamic.
 
 The documentation is in the [wiki](https://github.com/UAMS-Web/uams-enhanced-schema/wiki): a walkthrough, the two modes, FAQ schema, the reference for every block and troubleshooting.
 

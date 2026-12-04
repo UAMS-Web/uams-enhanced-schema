@@ -28,9 +28,9 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 
 ## 2026-11-30 Safe mode writes only the breadcrumb, FAQ and organization blocks (#107)
 
-**Decision.** In safe mode the plugin leaves the page's inline schema in place and writes only `BreadcrumbList`, `FAQPage` and `Organization`, as the plugin header says. The code changed to match the header (#113).
+**Decision.** In safe mode the plugin leaves the page's inline schema in place and writes only `BreadcrumbList`, `FAQPage` and `Organization`, as the plugin header says. The code changes to match the header, not the header to match the code; the build is #113.
 
-**Why.** Safe mode exists so the plugin does not add markup that collides with what the page already carries. Before the change a provider page in safe mode carried two `Physician` blocks, the collision the mode is meant to prevent.
+**Why.** Safe mode exists so the plugin does not add markup that collides with what the page already carries. When the decision was made, a provider page in safe mode carried two `Physician` blocks, the collision the mode is meant to prevent.
 
 **Rejected.** Rewriting the header and the wiki to describe the old behavior: that keeps a mode whose only observable effect is a duplicate block on every provider and location page. Detecting FAQ questions from `<h3>` headings: not wanted, so the FAQ comment now describes only the `faq` and `faqs` repeater.
 

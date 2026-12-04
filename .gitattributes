@@ -6,3 +6,6 @@
 /* export-ignore
 /.* export-ignore
 /uams-enhanced-schema.php -export-ignore
+
+# The decision log takes both sides when two branches append an entry (decision-log skill).
+docs/DECISIONS.md merge=union

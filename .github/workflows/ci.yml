@@ -1,4 +1,5 @@
 name: CI
+# cspell:ignore ABSPATH
 
 # The checks this plugin runs on every pull request and on pushes to main.
 #
@@ -22,12 +23,16 @@ name: CI
 #
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
 # pull-request-body checks, `Attribution footer` and `Closing keywords`). It `needs:` the
-# call, `guard` and `decision-log`, runs `if: always()`, and fails unless every needed job
+# call, `guard`, `decision-log` and `integration`, runs `if: always()`, and fails unless every needed job
 # reports `success`: a `skipped` or `cancelled` job fails it. The call ends in a `Chain result`
 # job that needs every job in the chain, so `checks` is `success` only when each of them
 # succeeded. Adding a plain job here means adding it to the `needs:` list of `CI`; the
 # `aggregate-needs` job in the chain fails the pull request when one is missing. Do not
 # rename `CI`, and do not rename `checks` without changing `needs:` below.
+#
+# `integration` is a plain job too, for the reason given above it: the chain has no input that runs a
+# caller's Integration suite, but it publishes the composite action that sets up WordPress and the
+# database for one. The `CI` job `needs:` it like the others.
 #
 # What the plugin carries for the call, because the called jobs check out this repository:
 # `.github/actions/setup/action.yml`, the synced `.claude/skills` scripts, and the Composer
@@ -96,10 +101,29 @@ jobs:
       - name: Decision log is in oldest-first order
         run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
 
+  # The Integration suite, which the shared chain's `pest` job does not run: it boots WordPress through
+  # wp-phpunit and needs a database. The shared composite action starts a MySQL container, downloads the
+  # WordPress that `tests/Integration/composer.lock` names, and exports `WP_TESTS_ABSPATH` and the
+  # `WP_TESTS_DB_*` variables; it is pinned to the same release as the call above.
+  # `composer test:integration` then runs the suite twice, once in replace mode and once in safe mode.
+  integration:
+    name: Integration (replace and safe mode)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: ./.github/actions/setup
+      - name: Start the database and download WordPress
+        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.20.0
+        with:
+          database-name: uams_enhanced_schema_tests
+      - name: Run the Integration suite
+        run: composer test:integration
+
   # The one check a ruleset requires from this workflow.
   ci:
     name: CI
-    needs: [checks, guard, decision-log]
+    needs: [checks, guard, decision-log, integration]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

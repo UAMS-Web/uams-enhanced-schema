@@ -77,6 +77,9 @@ $wpPhpunit = (string) getenv('WP_PHPUNIT__DIR');
 
 require_once $wpPhpunit.'/includes/functions.php';
 
+// ACF is not part of the test WordPress; the plugin calls its get_field().
+require_once __DIR__.'/../Support/acf-stub.php';
+
 /*
  * Load the plugin the way WordPress would, before anything runs: on
  * muplugins_loaded, the earliest hook the test bootstrap fires. A plugin that
@@ -89,5 +92,6 @@ tests_add_filter('muplugins_loaded', static function (): void {
 require $wpPhpunit.'/includes/bootstrap.php';
 
 require_once __DIR__.'/../Support/IntegrationTestCase.php';
+require_once __DIR__.'/../Support/RendersProviderPage.php';
 
 // cspell:ignore ABSPATH autoloaded muplugins

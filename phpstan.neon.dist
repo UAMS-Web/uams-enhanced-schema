@@ -65,6 +65,10 @@ parameters:
         analyse:
             - vendor
             - tests/Integration/vendor
+        # The Integration suite's stand-in for ACF. Left in, PHPStan would find get_field() and
+        # have_rows() and stop reporting them as missing, and the baseline entries for them would then fail.
+        analyseAndScan:
+            - tests/Support/acf-stub.php
 
     # Filled: the directories and files holding first-party PHP, including
     # the plugin header file at the root. Include tests: test bugs are real

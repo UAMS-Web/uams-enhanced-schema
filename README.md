@@ -37,6 +37,8 @@ composer test:integration
 
 Run `composer setup:integration` before `composer stan` too: PHPStan reads the WordPress test classes from that install.
 
+`composer test:integration` runs the suite twice, because `UAMS_SCHEMA_MODE` is a constant defined once per process: `tests/Integration/phpunit.xml` runs in the default replace mode, and `tests/Integration/phpunit.safe.xml` defines the constant as `'safe'` before the plugin loads and runs the tests under `tests/Integration/SafeMode/`. The tests register a minimal `provider` post type (the real one belongs to Find-a-Doc) and read the JSON-LD a provider page prints in `wp_footer`. ACF is not part of the test WordPress, so `tests/Support/acf-stub.php` answers `get_field()` and `have_rows()` with no value. The suite needs a MySQL database named by `WP_TESTS_DB_NAME` (default `uams_enhanced_schema_tests`), which WordPress' test installer empties on every run. The remote CI chain does not run the Integration suite.
+
 ### Mutation testing
 
 ```bash

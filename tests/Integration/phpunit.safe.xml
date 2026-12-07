@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="bootstrap.php"
+         colors="true"
+         failOnWarning="true"
+         failOnRisky="true"
+         beStrictAboutOutputDuringTests="true">
+    <!--
+        The safe-mode run of the Integration suite. UAMS_SCHEMA_MODE is defined once per process,
+        so safe mode needs a process of its own: PHPUnit defines the constant below before the
+        bootstrap loads the plugin, and the plugin then keeps it instead of setting 'replace'.
+        phpunit.xml runs the rest of the suite and leaves SafeMode out.
+    -->
+    <php>
+        <const name="UAMS_SCHEMA_MODE" value="safe"/>
+    </php>
+    <testsuites>
+        <testsuite name="IntegrationSafeMode">
+            <directory suffix="Test.php">./SafeMode</directory>
+        </testsuite>
+    </testsuites>
+</phpunit>

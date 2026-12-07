@@ -16,12 +16,14 @@ name: CI
 # and its default.
 #
 # `guard` stays here as a plain job beside the call: the shared chain does not publish it
-# yet (UAMS-Web/uams-ci-workflows#55).
+# yet (UAMS-Web/uams-ci-workflows#55). `decision-log` is a plain job too: it runs the
+# `decision-log` skill's order check over `docs/DECISIONS.md`, which fails when two entries are
+# out of oldest-first order or a heading lost its blank line in a union merge.
 #
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
 # pull-request-body checks, `Attribution footer` and `Closing keywords`). It `needs:` the
-# call and `guard`, runs `if: always()`, and fails unless every needed job reports
-# `success`: a `skipped` or `cancelled` job fails it. The call ends in a `Chain result`
+# call, `guard` and `decision-log`, runs `if: always()`, and fails unless every needed job
+# reports `success`: a `skipped` or `cancelled` job fails it. The call ends in a `Chain result`
 # job that needs every job in the chain, so `checks` is `success` only when each of them
 # succeeded. Adding a plain job here means adding it to the `needs:` list of `CI`; the
 # `aggregate-needs` job in the chain fails the pull request when one is missing. Do not
@@ -56,7 +58,7 @@ jobs:
   checks:
     # Pinned to a release tag, never a branch or a commit, so a change to the chain reaches
     # this plugin only when the pin moves. To take a newer chain, move the pin to the next tag.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.13.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
     with:
       linux-only: true
       mutate-paths: uams-enhanced-schema.php
@@ -86,10 +88,18 @@ jobs:
             echo "::error::Tracked secret/PII file(s) detected:"; echo "$bad"; exit 1
           fi
 
+  decision-log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Decision log is in oldest-first order
+        run: node .claude/skills/decision-log/scripts/check-decision-log-order.mjs
+
   # The one check a ruleset requires from this workflow.
   ci:
     name: CI
-    needs: [checks, guard]
+    needs: [checks, guard, decision-log]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

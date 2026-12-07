@@ -1,4 +1,4 @@
-Written against v1.0.2.
+Written against v1.0.3.
 
 At the end of this walkthrough the plugin is running on a site, and you have found the `Physician` JSON-LD it wrote on one provider page and confirmed that the original inline block is gone.
 

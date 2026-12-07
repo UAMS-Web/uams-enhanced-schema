@@ -1,4 +1,4 @@
-Written against v1.0.2.
+Written against v1.0.3.
 
 The plugin runs in one of two modes, set by the `UAMS_SCHEMA_MODE` constant. The mode decides two things: whether the original inline schema on provider and location pages is removed, and whether the plugin writes its own per-type blocks.
 

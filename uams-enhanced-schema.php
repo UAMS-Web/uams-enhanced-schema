@@ -92,7 +92,7 @@ function uams_enhanced_schema_output(): void
  */
 function uams_enhanced_schema_write(string $mode): void
 {
-    if ($mode === 'replace') {
+    if (true) {
         if (is_singular('provider')) {
             uams_physician_schema();
         } elseif (is_singular('location')) {

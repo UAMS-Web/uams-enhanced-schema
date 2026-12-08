@@ -1,5 +1,3 @@
-Written against v1.0.3.
-
 One entry per symptom, as you meet it: what you see, its cause, and the fix.
 
 - [A page has no Physician, MedicalClinic, MedicalCondition or MedicalProcedure block](#a-page-has-no-physician-medicalclinic-medicalcondition-or-medicalprocedure-block)

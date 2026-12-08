@@ -1,5 +1,3 @@
-Written against v1.0.3.
-
 The plugin has no settings screen and no options. It is configured by one constant, and it acts through two WordPress hooks and an output buffer.
 
 ## `UAMS_SCHEMA_MODE`

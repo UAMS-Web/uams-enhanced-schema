@@ -1,5 +1,3 @@
-Written against v1.0.3.
-
 Every block the plugin writes, the page that gets it, and where each property comes from. The blocks are written in the footer (`wp_footer`, priority 99). The table is replace mode, the default; safe mode writes only the `FAQPage`, `BreadcrumbList` and `MedicalOrganization` rows, as [Choosing replace or safe mode](Choosing-replace-or-safe-mode.md) describes. Field names are the ACF fields of the Find-a-Doc plugin. A property whose source is empty is left out, unless the table says it is always written.
 
 - [Which page gets which block](#which-page-gets-which-block)

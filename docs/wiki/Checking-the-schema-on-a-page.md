@@ -1,5 +1,3 @@
-Written against v1.0.3.
-
 At the end of this walkthrough the plugin is running on a site, and you have found the `Physician` JSON-LD it wrote on one provider page and confirmed that the original inline block is gone.
 
 1. **Install the plugin** as the [README](https://github.com/UAMS-Web/uams-enhanced-schema#installation) describes. As a regular plugin it needs activating; as a must-use plugin it loads on its own. Nothing appears in the admin either way: the plugin has no settings screen.

@@ -1,5 +1,3 @@
-Written against v1.0.3.
-
 A condition or treatment page gets an `FAQPage` block when the post has an ACF repeater of questions and answers, in either mode. In replace mode it follows the page's own `MedicalCondition` or `MedicalProcedure` block. No other page type reads the repeater.
 
 1. **Give the post a repeater field named `faq`.** The plugin reads `faq` first and, only when that has no rows, `faqs`.

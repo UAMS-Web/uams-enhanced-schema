@@ -63,7 +63,7 @@ jobs:
   checks:
     # Pinned to a release tag, never a branch or a commit, so a change to the chain reaches
     # this plugin only when the pin moves. To take a newer chain, move the pin to the next tag.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.20.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.28.1
     with:
       linux-only: true
       mutate-paths: uams-enhanced-schema.php
@@ -104,7 +104,8 @@ jobs:
   # The Integration suite, which the shared chain's `pest` job does not run: it boots WordPress through
   # wp-phpunit and needs a database. The shared composite action starts a MySQL container, downloads the
   # WordPress that `tests/Integration/composer.lock` names, and exports `WP_TESTS_ABSPATH` and the
-  # `WP_TESTS_DB_*` variables; it is pinned to the same release as the call above.
+  # `WP_TESTS_DB_*` variables. It stays at `v0.20.0`: the action is unchanged from there to the release
+  # the call above pins.
   # `composer test:integration` then runs the suite twice, once in replace mode and once in safe mode.
   integration:
     name: Integration (replace and safe mode)

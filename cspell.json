@@ -18,6 +18,9 @@
     // Tool names in the README's development notes
     "PCOV",
     "phpunit",
+    // Tool names in the CI workflow's comments: PHP_CodeSniffer's command and PHPStan's package
+    "phpcs",
+    "phpstan",
     // A developer credited in the README
     "Passmore"
   ]

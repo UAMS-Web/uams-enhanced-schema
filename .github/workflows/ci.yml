@@ -8,7 +8,8 @@ name: CI
 # plugin does not carry a copy that drifts. The call runs on Linux only and switches on
 # `floor-lint`, which parses the shipped PHP under the supported floor, PHP 8.2, and
 # `download-archive`, which checks that the GitHub download holds only what the plugin
-# runs, and mutation testing. One input stays off:
+# runs, `guard`, which fails when a tracked file looks like a secret or personal data (this plugin adds
+# its key file as an extra pattern), and mutation testing. One input stays off:
 #   - `phpcs` is off: this plugin has no PHPCS configuration.
 # The `mutate` job runs `composer mutate` with PCOV. A pull request or push mutates only the
 # changed PHP files among `mutate-paths`, which is the plugin file; a manual run mutates
@@ -16,14 +17,13 @@ name: CI
 # The unit suite runs as `composer test:unit`. The chain's own header lists every input
 # and its default.
 #
-# `guard` stays here as a plain job beside the call: the shared chain does not publish it
-# yet (UAMS-Web/uams-ci-workflows#55). `decision-log` is a plain job too: it runs the
+# `decision-log` is a plain job beside the call: it runs the
 # `decision-log` skill's order check over `docs/DECISIONS.md`, which fails when two entries are
 # out of oldest-first order or a heading lost its blank line in a union merge.
 #
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
 # pull-request-body checks, `Attribution footer` and `Closing keywords`). It `needs:` the
-# call, `guard`, `decision-log` and `integration`, runs `if: always()`, and fails unless every needed job
+# call, `decision-log` and `integration`, runs `if: always()`, and fails unless every needed job
 # reports `success`: a `skipped` or `cancelled` job fails it. The call ends in a `Chain result`
 # job that needs every job in the chain, so `checks` is `success` only when each of them
 # succeeded. Adding a plain job here means adding it to the `needs:` list of `CI`; the
@@ -65,7 +65,6 @@ jobs:
     # this plugin only when the pin moves. To take a newer chain, move the pin to the next tag.
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.30.1
     with:
-      linux-only: true
       mutate-paths: uams-enhanced-schema.php
       mutate-ignore-paths: uams-enhanced-schema.php tests
       floor-lint: true
@@ -81,17 +80,8 @@ jobs:
       download-archive: true
       download-archive-command: node .claude/skills/download-archive-check/check-download-archive.mjs
       pest-command: composer test:unit
-
-  guard:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - name: Guard against committed secrets / PII
-        run: |
-          bad=$(git ls-files | grep -E "sentinel-key\\.php$|wp-config\\.php$|\\.sql(\\.gz)?$|\\.(csv|tsv|xlsx?)$|\\.env(\\.|$)|\\.pem$|\\.key$" || true)
-          if [ -n "$bad" ]; then
-            echo "::error::Tracked secret/PII file(s) detected:"; echo "$bad"; exit 1
-          fi
+      guard: true
+      guard-patterns: 'sentinel-key\.php$'
 
   decision-log:
     runs-on: ubuntu-latest
@@ -123,7 +113,7 @@ jobs:
   # The one check a ruleset requires from this workflow.
   ci:
     name: CI
-    needs: [checks, guard, decision-log, integration]
+    needs: [checks, decision-log, integration]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

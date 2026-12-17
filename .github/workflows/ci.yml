@@ -104,8 +104,7 @@ jobs:
   # The Integration suite, which the shared chain's `pest` job does not run: it boots WordPress through
   # wp-phpunit and needs a database. The shared composite action starts a MySQL container, downloads the
   # WordPress that `tests/Integration/composer.lock` names, and exports `WP_TESTS_ABSPATH` and the
-  # `WP_TESTS_DB_*` variables. It stays at `v0.20.0`: the action is unchanged from there to the release
-  # the call above pins.
+  # `WP_TESTS_DB_*` variables. It is pinned to the same release as the call above.
   # `composer test:integration` then runs the suite twice, once in replace mode and once in safe mode.
   integration:
     name: Integration (replace and safe mode)
@@ -115,7 +114,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Start the database and download WordPress
-        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.20.0
+        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.30.1
         with:
           database-name: uams_enhanced_schema_tests
       - name: Run the Integration suite

@@ -108,6 +108,7 @@ it('writes the fixed properties for a provider with nothing filled in', function
     expect($schema)->toBe([
         '@context' => 'https://schema.org',
         '@type' => 'Physician',
+        '@id' => 'https://uamshealth.com/p/10/#physician',
         'name' => '',
         'givenName' => '',
         'familyName' => '',
@@ -188,6 +189,97 @@ it('skips a degree whose term is missing or an error, and a degree field that is
     'not a list' => ['1'],
     'empty' => [[]],
 ]);
+
+it('identifies the provider by the permalink plus a fixed fragment, whatever else changes', function (): void {
+    $plain = physician_schema_for();
+    $filled = physician_schema_for(['fields' => [10 => [
+        'physician_first_name' => 'Ada',
+        'physician_last_name' => 'Lovelace',
+        'physician_npi' => '123',
+    ]]]);
+
+    expect(schema_at($plain, '@id'))->toBe('https://uamshealth.com/p/10/#physician')
+        ->and(schema_at($filled, '@id'))->toBe(schema_at($plain, '@id'));
+});
+
+it('lists the alternate names of the clone field, trimmed', function (): void {
+    $schema = physician_schema_for(['fields' => [10 => ['physician_alternatename' => ['schema_alternatename' => [
+        ['schema_alternatename_text' => 'Larry'],
+        ['schema_alternatename_text' => '  Lawrence K. Smith '],
+    ]]]]]);
+
+    expect(schema_at($schema, 'alternateName'))->toBe(['Larry', 'Lawrence K. Smith']);
+});
+
+it('reads the repeater by its own name when the clone returns no rows', function (mixed $clone): void {
+    $schema = physician_schema_for(['fields' => [10 => [
+        'physician_alternatename' => $clone,
+        'schema_alternatename' => [['schema_alternatename_text' => 'Larry']],
+    ]]]);
+
+    expect(schema_at($schema, 'alternateName'))->toBe(['Larry']);
+})->with([
+    'no value' => [false],
+    'a clone without the repeater' => [['other' => 'x']],
+    'a repeater that is not a list' => [['schema_alternatename' => 'Larry']],
+    'an empty repeater' => [['schema_alternatename' => []]],
+]);
+
+it('prefers the clone rows over the repeater read by its own name', function (): void {
+    $schema = physician_schema_for(['fields' => [10 => [
+        'physician_alternatename' => ['schema_alternatename' => [['schema_alternatename_text' => 'From the clone']]],
+        'schema_alternatename' => [['schema_alternatename_text' => 'From the repeater']],
+    ]]]);
+
+    expect(schema_at($schema, 'alternateName'))->toBe(['From the clone']);
+});
+
+it('lists each alternate name once, as a list', function (): void {
+    $schema = physician_schema_for(['fields' => [10 => ['physician_alternatename' => ['schema_alternatename' => [
+        ['schema_alternatename_text' => 'Larry'],
+        ['schema_alternatename_text' => 'Larry'],
+        ['schema_alternatename_text' => ' Larry '],
+        ['schema_alternatename_text' => 'Lawrence'],
+    ]]]]]);
+
+    expect(schema_at($schema, 'alternateName'))->toBe(['Larry', 'Lawrence']);
+});
+
+it('skips an alternate-name row that holds no usable text', function (mixed $row): void {
+    $schema = physician_schema_for(['fields' => [10 => ['physician_alternatename' => ['schema_alternatename' => [
+        $row,
+        ['schema_alternatename_text' => 'Larry'],
+    ]]]]]);
+
+    expect(schema_at($schema, 'alternateName'))->toBe(['Larry']);
+})->with([
+    'blank text' => [['schema_alternatename_text' => '']],
+    'whitespace only' => [['schema_alternatename_text' => " \t "]],
+    'text that is not a string' => [['schema_alternatename_text' => 5]],
+    'a row without the text key' => [['text' => 'Wrong key']],
+    'a row that is not an array' => ['Larry II'],
+]);
+
+it('writes no alternate name when none is stored', function (mixed $value): void {
+    $schema = physician_schema_for(['fields' => [10 => ['physician_alternatename' => $value]]]);
+
+    expect($schema)->not->toHaveKey('alternateName');
+})->with([
+    'no value' => [false],
+    'an empty clone' => [[]],
+    'an empty repeater' => [['schema_alternatename' => []]],
+    'only blank rows' => [['schema_alternatename' => [['schema_alternatename_text' => ''], ['schema_alternatename_text' => ' ']]]],
+]);
+
+it('writes the country on every provider address', function (): void {
+    $schema = physician_schema_for([
+        'fields' => [10 => ['physician_locations' => [50]], 50 => ['location_city' => 'Little Rock']],
+        'status' => [50 => 'publish'],
+    ]);
+
+    expect(schema_at($schema, 'address.addressCountry'))->toBe('US')
+        ->and(schema_at($schema, 'workLocation.0.address.addressCountry'))->toBe('US');
+});
 
 it('writes the clinical title as the job title', function (): void {
     $schema = physician_schema_for([
@@ -446,6 +538,7 @@ it('writes a single location as one address and as a clinic', function (): void 
         'addressLocality' => 'Little Rock',
         'addressRegion' => 'AR',
         'postalCode' => '72205',
+        'addressCountry' => 'US',
     ];
 
     expect(schema_at($schema, 'address'))->toBe($address)
@@ -470,6 +563,7 @@ it('writes a list of addresses for several locations and skips unpublished ones'
     ]);
 
     expect(array_column(schema_rows($schema, 'address'), 'addressLocality'))->toBe(['Little Rock', 'Conway'])
+        ->and(array_column(schema_rows($schema, 'address'), 'addressCountry'))->toBe(['US', 'US'])
         ->and(array_column(schema_rows($schema, 'workLocation'), 'name'))->toBe(['Title 50', 'Title 52']);
 });
 
@@ -623,6 +717,7 @@ it('writes an empty address for a location with no address fields', function ():
         'addressLocality' => '',
         'addressRegion' => '',
         'postalCode' => '',
+        'addressCountry' => 'US',
     ]);
 });
 

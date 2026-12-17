@@ -321,6 +321,7 @@ function uams_physician_schema(): void
             'addressLocality' => $city,
             'addressRegion' => $state,
             'postalCode' => $zip,
+            'addressCountry' => 'US',
         ];
 
         $addresses[] = $address;
@@ -378,13 +379,16 @@ function uams_physician_schema(): void
     }
 
     // ── Build schema ──
+    $permalink = get_permalink($post_id);
     $schema = [
         '@context' => 'https://schema.org',
         '@type' => 'Physician',
+        // The permalink plus a fixed fragment names the provider the same way on every render.
+        '@id' => $permalink.'#physician',
         'name' => $display_name,
         'givenName' => $first,
         'familyName' => $last,
-        'url' => get_permalink($post_id),
+        'url' => $permalink,
         'image' => $image_url,
         'logo' => get_stylesheet_directory_uri().'/assets/svg/uams-logo_health_horizontal_dark_386x50.png',
     ];
@@ -401,6 +405,11 @@ function uams_physician_schema(): void
     $honorific_suffix = implode(', ', array_filter([$suffix, ...$degrees], static fn (string $part): bool => $part !== ''));
     if ($honorific_suffix !== '') {
         $schema['honorificSuffix'] = $honorific_suffix;
+    }
+
+    $alternate_names = uams_provider_alternate_names($post_id);
+    if ($alternate_names !== []) {
+        $schema['alternateName'] = $alternate_names;
     }
 
     if ($clinical_title) {
@@ -1365,6 +1374,33 @@ function uams_rows($value): array
 function uams_string($value): string
 {
     return is_string($value) ? $value : '';
+}
+
+/**
+ * Read the alternate names stored on a provider, each once.
+ *
+ * `physician_alternatename` is a clone of the schema group's `schema_alternatename` repeater, and Find-a-Doc stores
+ * its rows under the schema group's own names, so the clone's value holds them under `schema_alternatename`. The
+ * repeater is read by its own name when the clone returns no rows.
+ *
+ * @return list<string>
+ */
+function uams_provider_alternate_names(int $post_id): array
+{
+    $rows = uams_rows(uams_dig(get_field('physician_alternatename', $post_id), 'schema_alternatename'));
+    if ($rows === []) {
+        $rows = uams_rows(get_field('schema_alternatename', $post_id));
+    }
+
+    $names = [];
+    foreach ($rows as $row) {
+        $name = trim(uams_string($row['schema_alternatename_text'] ?? null));
+        if ($name !== '') {
+            $names[] = $name;
+        }
+    }
+
+    return array_values(array_unique($names));
 }
 
 /**

@@ -27,11 +27,13 @@ A `Physician` block, with `memberOf` naming UAMS Health.
 
 | Property | Source |
 | --- | --- |
+| `@id` | the page's permalink plus `#physician`, always; it does not change when other fields do, so other markup can point at the same provider |
 | `name` | first, middle and last name, then the degrees: `<First> <Middle> <Last>, MD, PhD`; always written, empty when the name fields are |
 | `givenName`, `familyName` | `physician_first_name`, `physician_last_name`; always written, even when empty |
 | `additionalName` | `physician_middle_name` |
 | `honorificPrefix` | `physician_prefix` |
 | `honorificSuffix` | `physician_suffix`, then the degrees: `Jr., MD, PhD` |
+| `alternateName` | the alternate names stored in `physician_alternatename`, each once and trimmed; left out when none is stored |
 | `url` | the page's permalink, always |
 | `image` | the featured image at `large` size; without one, the Find-a-Doc placeholder image, always |
 | `logo` | the theme's UAMS Health logo, always |
@@ -43,7 +45,7 @@ A `Physician` block, with `memberOf` naming UAMS Health.
 | `knowsLanguage` | the `language` terms in `physician_languages` |
 | `isAcceptingNewPatients` | `physician_accepting_patients`, as true or false; left out when the field is unset |
 | `hasCredential` | each `physician_education` row with a `school` term, then each `boards` term in `physician_boards` as a board certification |
-| `address` | one `PostalAddress` per published location in `physician_locations`; a single address when there is one |
+| `address` | one `PostalAddress` per published location in `physician_locations`; a single address when there is one; each carries `addressCountry` `US` |
 | `workLocation` | one `MedicalClinic` per published location, with its name, URL, address and telephone |
 | `aggregateRating` | the Press Ganey data stored on the post, only when the provider has an NPI and at least 30 ratings |
 | `memberOf` | UAMS Health, always |

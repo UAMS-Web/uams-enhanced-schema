@@ -107,6 +107,62 @@ it('names a provider from the display name and degrees', function (): void {
         ->and($items[2])->toBe(['@type' => 'ListItem', 'position' => 3, 'name' => 'Ada M. Lovelace, MD, PhD']);
 });
 
+it('puts a generational suffix after the last name, before the degrees', function (): void {
+    when('get_term')->alias(static fn (int $id) => (object) ['name' => [1 => 'MD', 2 => 'PhD'][$id]]);
+    when('is_wp_error')->justReturn(false);
+
+    $items = breadcrumb_for('provider', [
+        'physician_first_name' => 'Ada',
+        'physician_middle_name' => 'M.',
+        'physician_last_name' => 'Lovelace',
+        'physician_pedigree' => 'II',
+        'physician_degree' => [1, 2],
+    ]);
+
+    expect(end($items)['name'])->toBe('Ada M. Lovelace II, MD, PhD');
+});
+
+it('puts a generational suffix after the last name when there are no degrees', function (): void {
+    when('is_wp_error')->justReturn(false);
+
+    $items = breadcrumb_for('provider', [
+        'physician_first_name' => 'Ada',
+        'physician_last_name' => 'Lovelace',
+        'physician_pedigree' => 'Jr.',
+    ]);
+
+    expect(end($items)['name'])->toBe('Ada Lovelace Jr.');
+});
+
+it('leaves no gap for a generational suffix that is blank or trims it', function (mixed $pedigree, string $expected): void {
+    when('is_wp_error')->justReturn(false);
+
+    $items = breadcrumb_for('provider', [
+        'physician_first_name' => 'Ada',
+        'physician_last_name' => 'Lovelace',
+        'physician_pedigree' => $pedigree,
+    ]);
+
+    expect(end($items)['name'])->toBe($expected);
+})->with([
+    'empty' => ['', 'Ada Lovelace'],
+    'spaces' => ['   ', 'Ada Lovelace'],
+    'no value' => [false, 'Ada Lovelace'],
+    'padded' => [' III ', 'Ada Lovelace III'],
+]);
+
+it('no longer reads the physician_suffix field', function (): void {
+    when('is_wp_error')->justReturn(false);
+
+    $items = breadcrumb_for('provider', [
+        'physician_first_name' => 'Ada',
+        'physician_last_name' => 'Lovelace',
+        'physician_suffix' => 'Jr.',
+    ]);
+
+    expect(end($items)['name'])->toBe('Ada Lovelace');
+});
+
 it('names a provider without a middle name or degrees', function (mixed $degrees): void {
     when('get_term')->justReturn(false);
     when('is_wp_error')->justReturn(false);

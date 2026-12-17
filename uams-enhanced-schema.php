@@ -133,7 +133,7 @@ function uams_physician_schema(): void
     $middle = uams_field_text('physician_middle_name', $post_id);
     $last = uams_field_text('physician_last_name', $post_id);
     $prefix = uams_field_text('physician_prefix', $post_id);
-    $suffix = uams_field_text('physician_suffix', $post_id);
+    $suffix = trim(uams_field_text('physician_pedigree', $post_id));
 
     // Degrees — taxonomy term IDs in 'degree' taxonomy
     $degree_ids = get_field('physician_degree', $post_id);
@@ -145,11 +145,7 @@ function uams_physician_schema(): void
         }
     }
 
-    $full_name = uams_full_name($first, $middle, $last);
-    $display_name = $full_name;
-    if ($degrees !== []) {
-        $display_name .= ', '.implode(', ', $degrees);
-    }
+    $display_name = uams_provider_display_name($first, $middle, $last, $suffix, $degrees);
 
     // ── Clinical title / specialty — taxonomy term ID ──
     $title_id = uams_id(get_field('physician_title', $post_id));
@@ -1154,7 +1150,7 @@ function uams_breadcrumb_schema(): void
         $first = uams_field_text('physician_first_name', $post_id);
         $middle = uams_field_text('physician_middle_name', $post_id);
         $last = uams_field_text('physician_last_name', $post_id);
-        $full_name = uams_full_name($first, $middle, $last);
+        $suffix = trim(uams_field_text('physician_pedigree', $post_id));
 
         $degree_ids = get_field('physician_degree', $post_id);
         $degrees = [];
@@ -1165,7 +1161,7 @@ function uams_breadcrumb_schema(): void
             }
         }
 
-        $label = $degrees !== [] ? $full_name.', '.implode(', ', $degrees) : $full_name;
+        $label = uams_provider_display_name($first, $middle, $last, $suffix, $degrees);
     } else {
         $label = get_the_title();
     }
@@ -1401,6 +1397,21 @@ function uams_provider_alternate_names(int $post_id): array
     }
 
     return array_values(array_unique($names));
+}
+
+/**
+ * Build a provider's display name: `<First> <Middle> <Last> <Suffix>, <Degrees>`.
+ *
+ * The generational suffix (`II`, `Jr.`) follows the last name, as on the provider page. A part that is empty
+ * leaves no gap, and no degrees leaves no trailing comma.
+ *
+ * @param  list<string>  $degrees  The degree names, in order.
+ */
+function uams_provider_display_name(string $first, string $middle, string $last, string $suffix, array $degrees): string
+{
+    $name = uams_full_name($first, $middle, $last, $suffix);
+
+    return $degrees === [] ? $name : $name.', '.implode(', ', $degrees);
 }
 
 /**

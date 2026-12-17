@@ -130,10 +130,10 @@ it('builds the name from first, middle and last', function (): void {
         'physician_middle_name' => 'Byron',
         'physician_last_name' => 'Lovelace',
         'physician_prefix' => 'Dr.',
-        'physician_suffix' => 'Jr.',
+        'physician_pedigree' => 'Jr.',
     ]]]);
 
-    expect(schema_at($schema, 'name'))->toBe('Ada Byron Lovelace')
+    expect(schema_at($schema, 'name'))->toBe('Ada Byron Lovelace Jr.')
         ->and(schema_at($schema, 'givenName'))->toBe('Ada')
         ->and(schema_at($schema, 'familyName'))->toBe('Lovelace')
         ->and(schema_at($schema, 'additionalName'))->toBe('Byron')
@@ -153,14 +153,68 @@ it('appends degrees to the name and lists them after the suffix', function (): v
         'fields' => [10 => [
             'physician_first_name' => 'Ada',
             'physician_last_name' => 'Lovelace',
-            'physician_suffix' => 'Jr.',
+            'physician_pedigree' => 'Jr.',
             'physician_degree' => [1, 2],
         ]],
         'terms' => ['degree' => [1 => physician_term('MD'), 2 => physician_term('PhD')]],
     ]);
 
-    expect(schema_at($schema, 'name'))->toBe('Ada Lovelace, MD, PhD')
+    expect(schema_at($schema, 'name'))->toBe('Ada Lovelace Jr., MD, PhD')
         ->and(schema_at($schema, 'honorificSuffix'))->toBe('Jr., MD, PhD');
+});
+
+it('puts a generational suffix after the last name when there are no degrees', function (): void {
+    $schema = physician_schema_for(['fields' => [10 => [
+        'physician_first_name' => 'Lawrence',
+        'physician_middle_name' => 'K.',
+        'physician_last_name' => 'Smith',
+        'physician_pedigree' => 'II',
+    ]]]);
+
+    expect(schema_at($schema, 'name'))->toBe('Lawrence K. Smith II')
+        ->and(schema_at($schema, 'honorificSuffix'))->toBe('II');
+});
+
+it('leaves no gap or comma for a generational suffix that is blank', function (mixed $pedigree): void {
+    $schema = physician_schema_for(['fields' => [10 => [
+        'physician_first_name' => 'Ada',
+        'physician_last_name' => 'Lovelace',
+        'physician_pedigree' => $pedigree,
+    ]]]);
+
+    expect($schema)->not->toHaveKey('honorificSuffix')
+        ->and(schema_at($schema, 'name'))->toBe('Ada Lovelace');
+})->with([
+    'empty' => [''],
+    'spaces' => ['   '],
+    'no value' => [false],
+    'not text' => [['II']],
+]);
+
+it('trims a generational suffix before it joins the name and the degrees', function (): void {
+    $schema = physician_schema_for([
+        'fields' => [10 => [
+            'physician_first_name' => 'Ada',
+            'physician_last_name' => 'Lovelace',
+            'physician_pedigree' => ' III ',
+            'physician_degree' => [1],
+        ]],
+        'terms' => ['degree' => [1 => physician_term('MD')]],
+    ]);
+
+    expect(schema_at($schema, 'name'))->toBe('Ada Lovelace III, MD')
+        ->and(schema_at($schema, 'honorificSuffix'))->toBe('III, MD');
+});
+
+it('no longer reads the physician_suffix field', function (): void {
+    $schema = physician_schema_for(['fields' => [10 => [
+        'physician_first_name' => 'Ada',
+        'physician_last_name' => 'Lovelace',
+        'physician_suffix' => 'Jr.',
+    ]]]);
+
+    expect($schema)->not->toHaveKey('honorificSuffix')
+        ->and(schema_at($schema, 'name'))->toBe('Ada Lovelace');
 });
 
 it('lists only the degrees when there is no suffix', function (): void {

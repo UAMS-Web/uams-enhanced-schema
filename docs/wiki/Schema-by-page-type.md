@@ -28,11 +28,11 @@ A `Physician` block, with `memberOf` naming UAMS Health.
 | Property | Source |
 | --- | --- |
 | `@id` | the page's permalink plus `#physician`, always; it does not change when other fields do, so other markup can point at the same provider |
-| `name` | first, middle and last name, then the degrees: `<First> <Middle> <Last>, MD, PhD`; always written, empty when the name fields are |
+| `name` | first, middle and last name, then the generational suffix from `physician_pedigree`, then the degrees: `<First> <Middle> <Last> <Suffix>, MD, PhD`; always written, empty when the name fields are |
 | `givenName`, `familyName` | `physician_first_name`, `physician_last_name`; always written, even when empty |
 | `additionalName` | `physician_middle_name` |
 | `honorificPrefix` | `physician_prefix` |
-| `honorificSuffix` | `physician_suffix`, then the degrees: `Jr., MD, PhD` |
+| `honorificSuffix` | the generational suffix in `physician_pedigree`, then the degrees: `Jr., MD, PhD` |
 | `alternateName` | the alternate names stored in `physician_alternatename`, each once and trimmed; left out when none is stored |
 | `url` | the page's permalink, always |
 | `image` | the featured image at `large` size; without one, the Find-a-Doc placeholder image, always |
@@ -112,7 +112,7 @@ A `BreadcrumbList` on every single provider, location, condition, treatment and 
 1. UAMS Health, linking to the UAMS Health home page.
 2. The section for the post type: Find a Doctor, Locations, Conditions, Treatments or Areas of Expertise, linking to its archive on the UAMS Health site.
 3. On a location with a parent location, the parent, linking to its page.
-4. The page itself, with no link: the provider's name and degrees, or the page title.
+4. The page itself, with no link: the provider's name, generational suffix and degrees (`<First> <Middle> <Last> <Suffix>, MD, PhD`), or the page title.
 
 The links in the first two items are fixed in the plugin file, not built from the site's own address, so on any other copy of the site they still point at the UAMS Health site.
 

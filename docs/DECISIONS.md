@@ -35,3 +35,13 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 **Rejected.** Rewriting the header and the wiki to describe the old behavior: that keeps a mode whose only observable effect is a duplicate block on every provider and location page. Detecting FAQ questions from `<h3>` headings: not wanted, so the FAQ comment now describes only the `faq` and `faqs` repeater.
 
 **Companion.** UAMS-Web/uams-enhanced-schema#107 (`## Decision`); the build is #113.
+
+## 2026-12-19 The Integration suite runs at the floor and at current versions (#150)
+
+**Decision.** CI tests two points, PHP 8.2 with WordPress 6.8 and the current versions, each from its own locked Integration setup running the same tests. It is built in this plugin first (#164) and then moved into the shared chain (`UAMS-Web/uams-ci-workflows#203`).
+
+**Why.** The plugin header declares PHP 8.2 and WordPress 6.8, and no job ran its code on either: `floor-lint` catches syntax only, so a site at the floor was supported and never tested.
+
+**Rejected.** Changing versions during the CI run. Running WordPress 6.8 on PHP 8.4 only, as some sibling plugins do.
+
+**Companion.** UAMS-Web/uams-enhanced-schema#150 (`## Decision`); the build is #164.

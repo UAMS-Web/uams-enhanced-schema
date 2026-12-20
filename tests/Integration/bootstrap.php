@@ -11,7 +11,12 @@
 
 declare(strict_types=1);
 
-require_once __DIR__.'/vendor/autoload.php';
+/*
+ * The Composer setup to run on: this directory's own, or the sibling that UAMS_INTEGRATION_SETUP
+ * names. `composer test:integration:floor` names IntegrationFloor, locked at PHP 8.2 and
+ * WordPress 6.8, to run these same tests at the supported floor.
+ */
+require_once __DIR__.'/../'.(getenv('UAMS_INTEGRATION_SETUP') ?: 'Integration').'/vendor/autoload.php';
 
 /*
  * Locate WordPress. Unset, WP_TESTS_ABSPATH defaults to the install this

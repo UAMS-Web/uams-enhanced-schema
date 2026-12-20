@@ -65,6 +65,7 @@ parameters:
         analyse:
             - vendor
             - tests/Integration/vendor
+            - tests/IntegrationFloor/vendor (?)
         # The Integration suite's stand-in for ACF. Left in, PHPStan would find get_field() and
         # have_rows() and stop reporting them as missing, and the baseline entries for them would then fail.
         analyseAndScan:

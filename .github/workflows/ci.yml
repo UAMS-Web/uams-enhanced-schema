@@ -1,5 +1,5 @@
 name: CI
-# cspell:ignore ABSPATH
+# cspell:ignore ABSPATH esac getenv shivammathur
 
 # The checks this plugin runs on every pull request and on pushes to main.
 #
@@ -23,7 +23,7 @@ name: CI
 #
 # The last job, `CI`, is the one check a ruleset requires from this workflow (with the two
 # pull-request-body checks, `Attribution footer` and `Closing keywords`). It `needs:` the
-# call, `decision-log` and `integration`, runs `if: always()`, and fails unless every needed job
+# call, `decision-log`, `integration` and `integration-floor`, runs `if: always()`, and fails unless every needed job
 # reports `success`: a `skipped` or `cancelled` job fails it. The call ends in a `Chain result`
 # job that needs every job in the chain, so `checks` is `success` only when each of them
 # succeeded. Adding a plain job here means adding it to the `needs:` list of `CI`; the
@@ -32,7 +32,8 @@ name: CI
 #
 # `integration` is a plain job too, for the reason given above it: the chain has no input that runs a
 # caller's Integration suite, but it publishes the composite action that sets up WordPress and the
-# database for one. The `CI` job `needs:` it like the others.
+# database for one. The `CI` job `needs:` it like the others. `integration-floor` runs the same
+# suite on PHP 8.2 with WordPress 6.8.
 #
 # What the plugin carries for the call, because the called jobs check out this repository:
 # `.github/actions/setup/action.yml`, the synced `.claude/skills` scripts, and the Composer
@@ -110,10 +111,42 @@ jobs:
       - name: Run the Integration suite
         run: composer test:integration
 
+  # The same Integration suite at the supported floor, PHP 8.2 and WordPress 6.8, from its own locked setup in
+  # `tests/IntegrationFloor` (#150, #164). The root dependencies need PHP 8.4, so this job installs only that
+  # setup: the composite action installs it and downloads the WordPress its lock names.
+  integration-floor:
+    name: Integration floor (PHP 8.2, WordPress 6.8)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Set up PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          coverage: none
+          tools: composer:v2
+      - name: Start the database and download WordPress
+        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.30.1
+        with:
+          integration-path: tests/IntegrationFloor
+          database-name: uams_enhanced_schema_tests
+      # The job's name claims two versions, so it reads both and fails when either is another one.
+      - name: Report and check the versions under test
+        run: |
+          php_version=$(php -r 'echo PHP_VERSION;')
+          wp_version=$(php -r 'include getenv("WP_TESTS_ABSPATH")."/wp-includes/version.php"; echo $wp_version;')
+          echo "PHP $php_version"
+          echo "WordPress $wp_version"
+          case "$php_version" in 8.2.*) ;; *) echo "::error::Expected PHP 8.2"; exit 1 ;; esac
+          case "$wp_version" in 6.8|6.8.*) ;; *) echo "::error::Expected WordPress 6.8"; exit 1 ;; esac
+      - name: Run the Integration suite
+        run: composer test:integration:floor
+
   # The one check a ruleset requires from this workflow.
   ci:
     name: CI
-    needs: [checks, decision-log, integration]
+    needs: [checks, decision-log, integration, integration-floor]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5

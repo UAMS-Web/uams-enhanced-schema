@@ -3,7 +3,7 @@
 {
   "version": "0.2",
   "language": "en-US",
-  "ignorePaths": ["vendor/**", "tests/Integration/vendor/**", "composer.lock", "tests/Integration/composer.lock"],
+  "ignorePaths": ["vendor/**", "tests/Integration/vendor/**", "tests/IntegrationFloor/vendor/**", "composer.lock", "tests/Integration/composer.lock", "tests/IntegrationFloor/composer.lock"],
   "words": [
     // The organization, and the plugin's slug and function prefix
     "UAMS",
@@ -23,6 +23,9 @@
     "phpstan",
     // The ACF field names `physician_alternatename` and `schema_alternatename`, written by Find-a-Doc
     "alternatename",
+    // The WordPress test suite's `WP_TESTS_ABSPATH` variable, and Composer's `@putenv` script command
+    "ABSPATH",
+    "putenv",
     // A developer credited in the README
     "Passmore"
   ]

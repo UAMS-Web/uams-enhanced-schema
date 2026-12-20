@@ -45,3 +45,13 @@ Every entry heading is `## YYYY-MM-DD`, a space, and a short title. Leave exactl
 **Rejected.** Changing versions during the CI run. Running WordPress 6.8 on PHP 8.4 only, as some sibling plugins do.
 
 **Companion.** UAMS-Web/uams-enhanced-schema#150 (`## Decision`); the build is #164.
+
+## 2026-12-19 CI runs the WordPressCS security sniffs (#151)
+
+**Decision.** This plugin runs the WordPressCS security sniffs in CI with the shared `phpcs.xml.dist` template; the build is #165.
+
+**Why.** It is a small one-time cost, it catches unsafe input or output added later, which Pint, Rector and PHPStan do not check, and it matches the shared guidance and sibling plugins.
+
+**Rejected.** Recording that this plugin does not run them.
+
+**Companion.** UAMS-Web/uams-enhanced-schema#151 (`## Decision`); the build is #165.

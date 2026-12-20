@@ -8,19 +8,22 @@
     },
     "require-dev": {
         "brain/monkey": "^2.7",
+        "dealerdirect/phpcodesniffer-composer-installer": "^1.2",
         "laravel/pint": "^1.32",
         "pestphp/pest": "^5.3",
         "php-stubs/wordpress-stubs": "6.8",
         "php-stubs/wp-cli-stubs": "^2.12",
         "phpstan/phpstan": "^2.2",
         "rector/rector": "^2.6",
-        "szepeviktor/phpstan-wordpress": "^2.0"
+        "szepeviktor/phpstan-wordpress": "^2.0",
+        "wp-coding-standards/wpcs": "^3.4"
     },
     "config": {
         "sort-packages": true,
         "allow-plugins": {
             "pestphp/pest-plugin": true,
-            "phpstan/extension-installer": true
+            "phpstan/extension-installer": true,
+            "dealerdirect/phpcodesniffer-composer-installer": true
         },
         "platform": {
             "php": "8.4.28"
@@ -53,7 +56,8 @@
         "test:refactor": "rector --dry-run",
         "test:refactor:sweep": "rector --dry-run --clear-cache --config=rector-sweep.php",
         "pint": "pint",
-        "test:pint": "pint --test"
+        "test:pint": "pint --test",
+        "test:phpcs": "phpcs"
     },
     "scripts-descriptions": {
         "setup:integration": "Install the Integration suite's own Composer setup (PHPUnit 9.6, wp-phpunit, the polyfills).",
@@ -62,6 +66,7 @@
         "test:integration": "Run the PHPUnit 9.6 suite that boots WordPress through wp-phpunit against the test database, once in replace mode and once in safe mode.",
         "setup:integration:floor": "Install the Integration suite's floor setup (PHP 8.2 and WordPress 6.8).",
         "test:integration:floor": "Run the Integration suite on the floor setup, in replace mode and in safe mode. Needs PHP 8.2 or later and a WordPress 6.8 in WP_TESTS_ABSPATH.",
+        "test:phpcs": "Run the WordPressCS security sniffs that phpcs.xml.dist names.",
         "mutate": "Run Pest mutation testing over the plugin file. Needs PCOV or Xdebug; takes several minutes."
     },
     "autoload-dev": {

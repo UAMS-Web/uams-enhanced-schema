@@ -37,6 +37,8 @@ composer test:integration
 
 Run `composer setup:integration` before `composer stan` too: PHPStan reads the WordPress test classes from that install.
 
+`composer test:phpcs` runs the WordPressCS security sniffs in `phpcs.xml.dist` (output escaping, nonce verification, input sanitization, safe redirects and prepared SQL), and CI runs it too. Fix a finding, or ignore it on its line with a reason.
+
 `composer test:integration` runs the suite twice, because `UAMS_SCHEMA_MODE` is a constant defined once per process: `tests/Integration/phpunit.xml` runs in the default replace mode, and `tests/Integration/phpunit.safe.xml` defines the constant as `'safe'` before the plugin loads and runs the tests under `tests/Integration/SafeMode/`. The tests register a minimal `provider` post type (the real one belongs to Find-a-Doc) and read the JSON-LD a provider page prints in `wp_footer`. ACF is not part of the test WordPress, so `tests/Support/acf-stub.php` answers `get_field()` and `have_rows()` with no value. The suite needs a MySQL database named by `WP_TESTS_DB_NAME` (default `uams_enhanced_schema_tests`), which WordPress' test installer empties on every run. CI runs the suite in two jobs: `Integration (replace and safe mode)` on PHP 8.4 with the WordPress that `tests/Integration/composer.lock` names, and `Integration floor (PHP 8.2, WordPress 6.8)`, the plugin's supported floor, with the setup in `tests/IntegrationFloor/`. The floor setup holds only its `composer.json` and `composer.lock`, and runs the same tests; `tests/Unit/IntegrationFloorTest.php` fails if an update moves it off PHP 8.2 or WordPress 6.8. To run it locally, on PHP 8.2 or later with `WP_TESTS_ABSPATH` naming a WordPress 6.8:
 
 ```bash

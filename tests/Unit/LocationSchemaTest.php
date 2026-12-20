@@ -25,7 +25,7 @@ if (! class_exists('WP_Query', false)) {
  * (post titles a conditions or treatments query finds, by post type), `status` and
  * `titles` (by post id), `page_title`.
  *
- * @param  array{fields?: array<int, array<array-key, mixed>>, terms?: array<string, array<int, mixed>>, parent?: mixed, thumbs?: array<int, int>, attachments?: array<int, string>, queries?: array<string, list<string>>, status?: array<int, string>, titles?: array<int, string>, page_title?: string}  $o
+ * @param  array{fields?: array<int, array<array-key, mixed>>, terms?: array<string, array<int, mixed>>, parent?: mixed, thumbs?: array<int, int>, attachments?: array<int, string>, queries?: array<string, list<string>>, status?: array<int, string>, titles?: array<int, string>, page_title?: string, hidden?: list<int>}  $o
  * @return array<array-key, mixed>
  */
 function location_schema_for(array $o = []): array
@@ -41,6 +41,7 @@ function location_schema_for(array $o = []): array
     FakeWpQuery::$titles = $o['queries'] ?? [];
 
     when('wp_json_encode')->alias('json_encode');
+    when('uamswp_fad_location_hides_address')->alias(static fn (int $id): bool => in_array($id, $o['hidden'] ?? [], true));
     when('wp_strip_all_tags')->alias('strip_tags');
     when('wp_reset_postdata')->alias(static function (): void {
         FakeWpQuery::$resets++;
@@ -610,3 +611,45 @@ it('leaves the validity dates out when they are not dates', function (): void {
     expect(schema_at($schema, 'openingHoursSpecification.0'))->not->toHaveKeys(['validFrom', 'validThrough'])
         ->and(schema_at($schema, 'openingHoursSpecification.1'))->not->toHaveKeys(['validFrom', 'validThrough']);
 });
+
+it('writes no address or coordinates for a mobile unit and leaves the rest unchanged', function (): void {
+    $fields = [10 => [
+        'location_city' => 'Little Rock',
+        'location_phone' => '5015550100',
+        'location_map' => ['lat' => 34.75, 'lng' => -92.32],
+    ]];
+
+    $shown = location_schema_for(['fields' => $fields]);
+    $hidden = location_schema_for(['fields' => $fields, 'hidden' => [10]]);
+
+    expect($shown)->toHaveKeys(['address', 'geo', 'telephone'])
+        ->and($hidden)->toBe(array_diff_key($shown, ['address' => true, 'geo' => true]));
+});
+
+it('asks about the location on the page, not the parent its address comes from', function (): void {
+    $schema = location_schema_for([
+        'fields' => [
+            10 => ['location_parent' => true, 'location_parent_id' => 7],
+            7 => ['location_city' => 'Little Rock', 'location_map' => ['lat' => 34.75, 'lng' => -92.32]],
+        ],
+        'parent' => (object) ['post_title' => 'P'],
+        'hidden' => [10],
+    ]);
+
+    expect($schema)->not->toHaveKeys(['address', 'geo']);
+});
+
+it('keeps the address when the function it would ask does not exist', function (): void {
+    load_plugin();
+
+    expect(uams_location_hides_address(10, 'uams_no_such_function'))->toBeFalse();
+});
+
+it('hides the address only when the function it asks answers true', function (string $function, bool $hides): void {
+    load_plugin();
+
+    expect(uams_location_hides_address(10, $function))->toBe($hides);
+})->with([
+    'true' => ['boolval', true],
+    'something truthy that is not true' => ['intval', false],
+]);

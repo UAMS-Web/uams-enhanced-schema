@@ -28,6 +28,7 @@
     },
     "scripts": {
         "setup:integration": "@composer install --working-dir=tests/Integration",
+        "setup:integration:floor": "@composer install --working-dir=tests/IntegrationFloor",
         "test": [
             "@test:unit",
             "@test:integration"
@@ -36,6 +37,11 @@
         "test:integration": [
             "@php tests/Integration/vendor/bin/phpunit --configuration tests/Integration/phpunit.xml",
             "@php tests/Integration/vendor/bin/phpunit --configuration tests/Integration/phpunit.safe.xml"
+        ],
+        "test:integration:floor": [
+            "@putenv UAMS_INTEGRATION_SETUP=IntegrationFloor",
+            "@php tests/IntegrationFloor/vendor/bin/phpunit --configuration tests/Integration/phpunit.xml",
+            "@php tests/IntegrationFloor/vendor/bin/phpunit --configuration tests/Integration/phpunit.safe.xml"
         ],
         "mutate": [
             "Composer\\Config::disableProcessTimeout",
@@ -54,6 +60,8 @@
         "test": "Run both suites, each in its own process, so the Unit suite never sees WordPress.",
         "test:unit": "Run the Pest suite that needs no WordPress and no database.",
         "test:integration": "Run the PHPUnit 9.6 suite that boots WordPress through wp-phpunit against the test database, once in replace mode and once in safe mode.",
+        "setup:integration:floor": "Install the Integration suite's floor setup (PHP 8.2 and WordPress 6.8).",
+        "test:integration:floor": "Run the Integration suite on the floor setup, in replace mode and in safe mode. Needs PHP 8.2 or later and a WordPress 6.8 in WP_TESTS_ABSPATH.",
         "mutate": "Run Pest mutation testing over the plugin file. Needs PCOV or Xdebug; takes several minutes."
     },
     "autoload-dev": {

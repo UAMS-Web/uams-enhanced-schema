@@ -1,4 +1,5 @@
 /vendor/
 /tests/Integration/vendor/
+/tests/IntegrationFloor/vendor/
 /.phpunit.result.cache
 /.phpstan/

@@ -123,6 +123,7 @@ return RectorConfig::configure()
     ->withRootFiles()
     ->withSkip([
         __DIR__.'/tests/Integration/vendor',
+        __DIR__.'/tests/IntegrationFloor/vendor',
         ...$neverRules,
         ...($isSweepProfile ? [] : $sweepOnlyRules),
     ])

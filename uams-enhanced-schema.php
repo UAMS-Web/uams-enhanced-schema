@@ -320,15 +320,18 @@ function uams_physician_schema(): void
             'addressCountry' => 'US',
         ];
 
-        $addresses[] = $address;
-
         // Build MedicalClinic for each location
         $loc_entry = [
             '@type' => 'MedicalClinic',
             'name' => get_the_title($loc_id),
             'url' => get_permalink($loc_id),
-            'address' => $address,
         ];
+
+        // A mobile unit stays listed, but no address sends a patient to it.
+        if (! uams_location_hides_address($loc_id)) {
+            $addresses[] = $address;
+            $loc_entry['address'] = $address;
+        }
 
         // Phone — included via location-card template which sets $location_phone
         // We access it directly from location fields
@@ -752,21 +755,24 @@ function uams_location_schema(): void
         $schema['description'] = $description;
     }
 
-    $schema['address'] = [
-        '@type' => 'PostalAddress',
-        'streetAddress' => $street,
-        'addressLocality' => $city,
-        'addressRegion' => $state,
-        'postalCode' => $zip,
-        'addressCountry' => 'US',
-    ];
-
-    if ($map && isset($map['lat']) && isset($map['lng'])) {
-        $schema['geo'] = [
-            '@type' => 'GeoCoordinates',
-            'latitude' => $map['lat'],
-            'longitude' => $map['lng'],
+    // A mobile unit travels, so neither its address nor its map point is written.
+    if (! uams_location_hides_address($post_id)) {
+        $schema['address'] = [
+            '@type' => 'PostalAddress',
+            'streetAddress' => $street,
+            'addressLocality' => $city,
+            'addressRegion' => $state,
+            'postalCode' => $zip,
+            'addressCountry' => 'US',
         ];
+
+        if ($map && isset($map['lat']) && isset($map['lng'])) {
+            $schema['geo'] = [
+                '@type' => 'GeoCoordinates',
+                'latitude' => $map['lat'],
+                'longitude' => $map['lng'],
+            ];
+        }
     }
 
     if ($phone) {
@@ -1412,6 +1418,20 @@ function uams_provider_display_name(string $first, string $middle, string $last,
     $name = uams_full_name($first, $middle, $last, $suffix);
 
     return $degrees === [] ? $name : $name.', '.implode(', ', $degrees);
+}
+
+/**
+ * Ask Find-a-Doc whether a location's street address and map pin are left out wherever they show.
+ *
+ * Find-a-Doc answers true for a mobile unit and for a location that takes its street address from one, so the
+ * rule for child locations stays there. Without the function (Find-a-Doc inactive or older than v2.12.0) the
+ * answer is false.
+ *
+ * @param  string  $ask  The function to ask.
+ */
+function uams_location_hides_address(int $post_id, string $ask = 'uamswp_fad_location_hides_address'): bool
+{
+    return function_exists($ask) && $ask($post_id) === true;
 }
 
 /**

@@ -26,7 +26,7 @@ function physician_term(string $name, string $slug = 'a-term'): object
  * `thumbnail` (a URL, or null for none), `meta` (the `_syndicated_api_data` value),
  * `education` (rows of the education repeater).
  *
- * @param  array{fields?: array<int, array<array-key, mixed>>, terms?: array<string, array<int, mixed>>, status?: array<int, string>, titles?: array<int, string>, thumbnail?: string|null, meta?: mixed, education?: list<array<array-key, mixed>>}  $o
+ * @param  array{fields?: array<int, array<array-key, mixed>>, terms?: array<string, array<int, mixed>>, status?: array<int, string>, titles?: array<int, string>, thumbnail?: string|null, meta?: mixed, education?: list<array<array-key, mixed>>, hidden?: list<int>}  $o
  * @return array<array-key, mixed>
  */
 function physician_schema_for(array $o = []): array
@@ -40,6 +40,7 @@ function physician_schema_for(array $o = []): array
     $current = [];
 
     when('wp_json_encode')->alias('json_encode');
+    when('uamswp_fad_location_hides_address')->alias(static fn (int $id): bool => in_array($id, $o['hidden'] ?? [], true));
     when('wp_strip_all_tags')->alias('strip_tags');
     when('get_the_ID')->justReturn(10);
     when('get_permalink')->alias(static fn (int $id): string => "https://uamshealth.com/p/$id/");
@@ -799,4 +800,32 @@ it('leaves the review count out when the API sends no comment count, and writes 
 
     expect($without['aggregateRating'])->not->toHaveKey('reviewCount')
         ->and(schema_at($one, 'aggregateRating.reviewCount'))->toBe('1');
+});
+
+it('lists a mobile unit as a work location without an address', function (): void {
+    $schema = physician_schema_for([
+        'fields' => [
+            10 => ['physician_locations' => [50, 51]],
+            50 => ['location_city' => 'Little Rock', 'location_phone' => '5015550100'],
+            51 => ['location_city' => 'Conway'],
+        ],
+        'status' => [50 => 'publish', 51 => 'publish'],
+        'hidden' => [50],
+    ]);
+
+    expect(array_keys(schema_rows($schema, 'workLocation')[0]))->toBe(['@type', 'name', 'url', 'telephone'])
+        ->and(schema_at($schema, 'workLocation.0.name'))->toBe('Title 50')
+        ->and(schema_at($schema, 'workLocation.1.address.addressLocality'))->toBe('Conway')
+        ->and(schema_at($schema, 'address.addressLocality'))->toBe('Conway');
+});
+
+it('writes no address for a provider whose only location is a mobile unit', function (): void {
+    $schema = physician_schema_for([
+        'fields' => [10 => ['physician_locations' => [50]], 50 => ['location_city' => 'Little Rock']],
+        'status' => [50 => 'publish'],
+        'hidden' => [50],
+    ]);
+
+    expect($schema)->not->toHaveKey('address')
+        ->and(array_keys(schema_rows($schema, 'workLocation')[0]))->toBe(['@type', 'name', 'url']);
 });

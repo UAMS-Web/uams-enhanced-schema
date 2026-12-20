@@ -26,6 +26,12 @@
     // The WordPress test suite's `WP_TESTS_ABSPATH` variable, and Composer's `@putenv` script command
     "ABSPATH",
     "putenv",
+    // Package names of WordPressCS and its installer, its fixer command, and WordPress's `$wpdb`
+    "wpcs",
+    "dealerdirect",
+    "phpcodesniffer",
+    "phpcbf",
+    "wpdb",
     // A developer credited in the README
     "Passmore"
   ]

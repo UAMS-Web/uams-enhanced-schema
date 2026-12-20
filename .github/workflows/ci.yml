@@ -9,8 +9,8 @@ name: CI
 # `floor-lint`, which parses the shipped PHP under the supported floor, PHP 8.2, and
 # `download-archive`, which checks that the GitHub download holds only what the plugin
 # runs, `guard`, which fails when a tracked file looks like a secret or personal data (this plugin adds
-# its key file as an extra pattern), and mutation testing. One input stays off:
-#   - `phpcs` is off: this plugin has no PHPCS configuration.
+# its key file as an extra pattern), mutation testing, and `phpcs`, the WordPressCS security sniffs
+# that `phpcs.xml.dist` names (#151, #165).
 # The `mutate` job runs `composer mutate` with PCOV. A pull request or push mutates only the
 # changed PHP files among `mutate-paths`, which is the plugin file; a manual run mutates
 # everything `composer mutate` covers. It fails on any survivor, uncovered or timed-out mutant.
@@ -81,6 +81,7 @@ jobs:
       download-archive: true
       download-archive-command: node .claude/skills/download-archive-check/check-download-archive.mjs
       pest-command: composer test:unit
+      phpcs: true
       guard: true
       guard-patterns: 'sentinel-key\.php$'
 

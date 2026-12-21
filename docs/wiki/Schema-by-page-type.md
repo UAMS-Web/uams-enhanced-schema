@@ -74,7 +74,7 @@ A `MedicalClinic` block, with `isPartOf` naming UAMS Health.
 
 A mobile unit is a location whose Location Type has the slug `mobile-unit`, or one that takes its street address from such a location. The plugin asks Find-a-Doc (`uamswp_fad_location_hides_address()`, v2.12.0 or later); without it, the address and `geo` are written as for any location.
 
-A location whose hours are marked as variable gets no hours at all.
+A location whose hours are marked as variable gets no `openingHours` or `openingHoursSpecification`. When its variable hours are also marked as shown on a calendar (`location_hours_variable_calendar`), it gets no `specialOpeningHoursSpecification` either, so a location with hours on a calendar carries no opening-hours property at all.
 
 ## Condition pages
 

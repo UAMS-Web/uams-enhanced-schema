@@ -300,6 +300,57 @@ it('writes no hours when they vary, even for a 24/7 or modified-hours location',
     expect($schema)->not->toHaveKeys(['openingHours', 'openingHoursSpecification']);
 });
 
+/**
+ * The fields of location 10 with an hours group set and a closing date that has passed.
+ *
+ * @param  array<array-key, mixed>  $group
+ * @return array{fields: array<int, array<array-key, mixed>>}
+ */
+function location_with_hours_and_closing(array $group): array
+{
+    return ['fields' => [10 => [
+        'location_hours_group' => $group,
+        'location_closing' => true,
+        'location_closing_length' => 'temporary',
+        'location_closing_date' => '2020-01-01',
+    ]]];
+}
+
+const LOCATION_HOURS_PROPERTIES = ['openingHours', 'openingHoursSpecification', 'specialOpeningHoursSpecification'];
+
+it('writes no opening-hours property for a location whose varying hours are on a calendar', function (mixed $answer): void {
+    $schema = location_schema_for(location_with_hours_and_closing([
+        'location_hours_variable' => true,
+        'location_hours_variable_calendar' => $answer,
+        'location_24_7' => true,
+        'location_hours' => [['day' => 'Monday', 'open' => '8:00 am', 'close' => '5:00 pm']],
+        'location_modified_hours' => true,
+        'location_modified_hours_group' => [['location_modified_hours_24_7' => true]],
+    ]));
+
+    expect($schema)->not->toHaveKeys(LOCATION_HOURS_PROPERTIES);
+})->with(['true' => [true], 'stored as 1' => ['1'], 'stored as the number 1' => [1]]);
+
+it('keeps the temporarily closed entry when varying hours are not on a calendar', function (mixed $answer): void {
+    $schema = location_schema_for(location_with_hours_and_closing([
+        'location_hours_variable' => true,
+        'location_hours_variable_calendar' => $answer,
+    ]));
+
+    expect(schema_at($schema, 'specialOpeningHoursSpecification'))->toHaveKey('description', 'Temporarily closed');
+})->with(['no' => [false], 'stored as 0' => ['0'], 'not answered' => [null]]);
+
+it('writes the hours rules when the hours do not vary, whatever a leftover calendar answer says', function (): void {
+    $schema = location_schema_for(location_with_hours_and_closing([
+        'location_hours_variable' => false,
+        'location_hours_variable_calendar' => true,
+        'location_hours' => [['day' => 'Monday', 'open' => '8:00 am', 'close' => '5:00 pm']],
+    ]));
+
+    expect(schema_at($schema, 'openingHours'))->toBe(['Mo 08:00-17:00'])
+        ->and($schema)->toHaveKey('specialOpeningHoursSpecification');
+});
+
 it('writes no hours when the hours are not a list or there is no hours group', function (mixed $group): void {
     $schema = location_schema_for(['fields' => [10 => ['location_hours_group' => $group]]]);
 

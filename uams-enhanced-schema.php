@@ -6,7 +6,7 @@ declare(strict_types=1);
  * Plugin URI:  https://github.com/UAMS-Web/uams-enhanced-schema
  * Description: Replaces existing provider/location schema with corrected, comprehensive JSON-LD.
  *              Designed as throwaway — Statamic migration will use Blade partials instead.
- * Version:     1.1.0
+ * Version:     1.1.1
  * Requires at least: 6.8
  * Requires PHP: 8.2
  * Author:      UAMS Web Services
@@ -559,9 +559,12 @@ function uams_location_schema(): void
     $hours_group = uams_array(get_field('location_hours_group', $post_id));
     $opening_hours = [];
     $opening_hours_spec = [];
+    $hours_on_calendar = false;
 
     if ($hours_group !== []) {
         $hours_vary = $hours_group['location_hours_variable'] ?? false;
+        // A location whose varying hours are shown on a calendar has no hours rules to write.
+        $hours_on_calendar = $hours_vary && ($hours_group['location_hours_variable_calendar'] ?? false);
         $is_247 = $hours_group['location_24_7'] ?? false;
         $has_modified = $hours_group['location_modified_hours'] ?? false;
 
@@ -795,7 +798,7 @@ function uams_location_schema(): void
         $schema['availableService'] = $available_services;
     }
 
-    if ($temporarily_closed) {
+    if ($temporarily_closed && ! $hours_on_calendar) {
         $schema['specialOpeningHoursSpecification'] = [
             '@type' => 'OpeningHoursSpecification',
             'dayOfWeek' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'],

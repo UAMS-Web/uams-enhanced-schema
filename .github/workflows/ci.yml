@@ -64,7 +64,7 @@ jobs:
   checks:
     # Pinned to a release tag, never a branch or a commit, so a change to the chain reaches
     # this plugin only when the pin moves. To take a newer chain, move the pin to the next tag.
-    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.35.0
+    uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.36.0
     with:
       mutate-paths: uams-enhanced-schema.php
       mutate-ignore-paths: uams-enhanced-schema.php tests
@@ -106,7 +106,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Start the database and download WordPress
-        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.35.0
+        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.36.0
         with:
           database-name: uams_enhanced_schema_tests
       - name: Run the Integration suite
@@ -128,7 +128,7 @@ jobs:
           coverage: none
           tools: composer:v2
       - name: Start the database and download WordPress
-        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.35.0
+        uses: UAMS-Web/uams-ci-workflows/.github/actions/wordpress-integration@v0.36.0
         with:
           integration-path: tests/IntegrationFloor
           database-name: uams_enhanced_schema_tests

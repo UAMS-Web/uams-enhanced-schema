@@ -5,7 +5,7 @@ name: CI
 #
 # The lint, static-analysis and unit chain is the shared one, `UAMS-Web/uams-ci-workflows`,
 # called by the `checks` job. One definition serves every UAMS-Web repository, so this
-# plugin does not carry a copy that drifts. The call runs on Linux only and switches on
+# plugin does not carry a copy that drifts. The call runs the unit tests on Linux, Windows and macOS and switches on
 # `floor-lint`, which parses the shipped PHP under the supported floor, PHP 8.2, and
 # `download-archive`, which checks that the GitHub download holds only what the plugin
 # runs, `guard`, which fails when a tracked file looks like a secret or personal data (this plugin adds
@@ -66,6 +66,9 @@ jobs:
     # this plugin only when the pin moves. To take a newer chain, move the pin to the next tag.
     uses: UAMS-Web/uams-ci-workflows/.github/workflows/ci.yml@v0.39.6
     with:
+      # The unit tests run on Linux, Windows and macOS; the chain decides which other jobs do
+      # (UAMS-Web/uams-claude-skills#1387).
+      linux-only: false
       mutate-paths: uams-enhanced-schema.php
       mutate-ignore-paths: uams-enhanced-schema.php tests
       floor-lint: true
